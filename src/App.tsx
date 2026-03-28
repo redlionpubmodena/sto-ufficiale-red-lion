@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform } from "motion/react";
-import { Beer, Utensils, MapPin, Phone, Clock, Instagram, Facebook, ChevronDown, MessageCircle, Calendar, Star, ExternalLink, Music, Trophy, Users, PartyPopper, Tv } from "lucide-react";
+import { Beer, Utensils, MapPin, Phone, Clock, Instagram, Facebook, ChevronDown, MessageCircle, Calendar, Star, ExternalLink, Music, Trophy, Users, PartyPopper, Tv, Menu, X } from "lucide-react";
 import { INFO, EVENTS as STATIC_EVENTS, TODAY_EVENT, MENU_LINK, BOOKING_LINK, EVERY_DAY } from "./constants";
 import React, { useState, useEffect } from "react";
 import { getTodayMatches, FootballMatch } from "./services/geminiService";
@@ -22,6 +22,7 @@ const SectionTitle = ({ children, subtitle, light = false }: { children: React.R
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -38,36 +39,86 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${isScrolled ? "bg-stone-950/95 backdrop-blur-md py-4 shadow-xl" : "bg-transparent py-6"}`}>
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-        <a href="#home" className="flex items-center gap-2 group">
-          <Beer className="w-8 h-8 text-amber-500 group-hover:rotate-12 transition-transform" />
-          <span className="font-serif text-2xl text-white tracking-tighter">Red Lion</span>
-        </a>
-        <div className="hidden md:flex gap-8">
+    <>
+      <nav className={`fixed top-0 left-0 w-full z-[60] transition-all duration-300 ${isScrolled || isMenuOpen ? "bg-stone-950/95 backdrop-blur-md py-3 shadow-xl" : "bg-transparent py-5"}`}>
+        <div className="max-w-7xl mx-auto px-4 md:px-6 flex justify-between items-center">
+          <a href="#home" className="flex items-center gap-2 group">
+            <Beer className="w-7 h-7 md:w-8 md:h-8 text-amber-500 group-hover:rotate-12 transition-transform" />
+            <span className="font-serif text-xl md:text-2xl text-white tracking-tighter">Red Lion</span>
+          </a>
+          
+          {/* Desktop Links */}
+          <div className="hidden md:flex gap-8">
+            {navLinks.map((link) => (
+              <a 
+                key={link.name} 
+                href={link.href} 
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
+                className="text-stone-300 hover:text-amber-500 transition-colors text-sm font-medium uppercase tracking-widest flex items-center gap-1"
+              >
+                {link.name}
+                {link.external && <ExternalLink className="w-3 h-3" />}
+              </a>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a 
+              href={BOOKING_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-bold transition-all shadow-lg shadow-amber-900/40"
+            >
+              Prenota
+            </a>
+            
+            {/* Mobile Toggle */}
+            <button 
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="md:hidden text-white p-1 hover:bg-white/10 rounded-lg transition-colors"
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Menu Overlay */}
+      <motion.div 
+        initial={false}
+        animate={{ 
+          x: isMenuOpen ? 0 : "100%",
+          opacity: isMenuOpen ? 1 : 0
+        }}
+        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+        className="fixed inset-0 z-[55] bg-stone-950 md:hidden flex flex-col pt-24 px-8"
+      >
+        <div className="flex flex-col gap-6">
           {navLinks.map((link) => (
             <a 
               key={link.name} 
               href={link.href} 
+              onClick={() => setIsMenuOpen(false)}
               target={link.external ? "_blank" : undefined}
               rel={link.external ? "noopener noreferrer" : undefined}
-              className="text-stone-300 hover:text-amber-500 transition-colors text-sm font-medium uppercase tracking-widest flex items-center gap-1"
+              className="text-stone-200 hover:text-amber-500 text-2xl font-serif tracking-tight flex items-center justify-between border-b border-white/10 pb-4"
             >
               {link.name}
-              {link.external && <ExternalLink className="w-3 h-3" />}
+              {link.external ? <ExternalLink className="w-5 h-5 opacity-50" /> : <ChevronDown className="w-5 h-5 -rotate-90 opacity-50" />}
             </a>
           ))}
         </div>
-        <a 
-          href={BOOKING_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-full text-sm font-bold transition-all shadow-lg shadow-amber-900/40"
-        >
-          Prenota
-        </a>
-      </div>
-    </nav>
+        
+        <div className="mt-auto mb-12 space-y-6">
+          <div className="flex gap-6 justify-center">
+            <a href="https://www.instagram.com/redlionpubmodena/" target="_blank" rel="noopener noreferrer" className="text-stone-400 hover:text-amber-500"><Instagram className="w-6 h-6" /></a>
+            <a href="https://www.facebook.com/redlionpubmodena/" target="_blank" rel="noopener noreferrer" className="text-stone-400 hover:text-amber-500"><Facebook className="w-6 h-6" /></a>
+          </div>
+          <p className="text-center text-stone-500 text-xs uppercase tracking-widest">Red Lion Pub Modena</p>
+        </div>
+      </motion.div>
+    </>
   );
 };
 
@@ -122,8 +173,8 @@ export default function App() {
       <header id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&q=80&w=1920"
-            alt="Pub Interior"
+            src="https://i.postimg.cc/KvqMznkk/red-19-9-25-DSC1107.jpg"
+            alt="Red Lion Pub Home"
             className="w-full h-full object-cover scale-105 brightness-50"
             referrerPolicy="no-referrer"
           />
@@ -246,16 +297,16 @@ export default function App() {
         <div className="relative">
           <div className="aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl rotate-2">
             <img 
-              src="https://images.unsplash.com/photo-1538488881038-e252a119ace7?auto=format&fit=crop&q=80&w=800" 
-              alt="Beer Pouring" 
+              src="https://i.postimg.cc/8zSq7r2S/red-19-9-25-DSC1150.jpg" 
+              alt="Red Lion Pub Interno" 
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />
           </div>
           <div className="absolute -bottom-8 -left-8 w-48 h-48 rounded-2xl overflow-hidden shadow-xl -rotate-3 border-4 border-white">
             <img 
-              src="https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&q=80&w=400" 
-              alt="Pub Food" 
+              src="https://i.postimg.cc/6pc1TbV0/red-19-9-25-DSC1140.jpg" 
+              alt="Red Lion Pub Dettaglio" 
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />
@@ -426,8 +477,8 @@ export default function App() {
           <p>&copy; {new Date().getFullYear()} Red Lion Pub Modena. Tutti i diritti riservati.</p>
           <p className="mt-2 text-stone-700">Bevete responsabilmente.</p>
           <div className="flex justify-center gap-6 mt-6">
-            <a href="#" className="hover:text-amber-500 transition-colors"><Instagram className="w-5 h-5" /></a>
-            <a href="#" className="hover:text-amber-500 transition-colors"><Facebook className="w-5 h-5" /></a>
+            <a href="https://www.instagram.com/redlionpubmodena/" target="_blank" rel="noopener noreferrer" className="hover:text-amber-500 transition-colors"><Instagram className="w-5 h-5" /></a>
+            <a href="https://www.facebook.com/redlionpubmodena/" target="_blank" rel="noopener noreferrer" className="hover:text-amber-500 transition-colors"><Facebook className="w-5 h-5" /></a>
           </div>
         </div>
       </footer>
