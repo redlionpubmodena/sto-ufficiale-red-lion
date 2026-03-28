@@ -1,0 +1,5 @@
+{
+  "name": "Red Lion Pub Modena",
+  "description": "Sito ufficiale del Red Lion Pub a Modena. Birre artigianali, cucina tipica e atmosfera da vero pub inglese.",
+  "requestFramePermissions": ["geolocation"]
+}
